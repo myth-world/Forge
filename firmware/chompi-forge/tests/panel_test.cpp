@@ -932,7 +932,24 @@ void Split020() {
     assert(led_of(48).r > 0.f || led_of(48).g > 0.f);                              // the chord side keeps its chord colours
     hold(); assert(!rig.engine.Split() && !((rig.panel.HarmonyLights() >> 18) & 1u));
 }
+
+// The view carries harmony's secret mode (bits 19-21 of the harmony word) so Choowivision can show it while it is on.
+void SecretModeInView() {
+    Rig rig;
+    harmony::Player player; rig.engine.SetHarmony(&player);
+    player.state.enabled = true;
+    rig.Block();
+    assert(((rig.panel.HarmonyLights() >> 19) & 7u) == 0u);                       // off: nothing in the word
+    for(uint32_t m = 1; m < secret::kModes; ++m) {
+        rig.engine.SetSecret(static_cast<secret::Mode>(m)); rig.Block();
+        assert(((rig.panel.HarmonyLights() >> 19) & 7u) == m);
+        assert(harmony::Unpack(rig.panel.HarmonyLights()).enabled);                // the harmony fields are untouched
+    }
+    rig.engine.SetSecret(secret::Mode::Off); rig.Block();
+    assert(rig.panel.HarmonyLights() == harmony::Pack(player.state, player.Shift()));
+}
 int main() {
+    SecretModeInView();
     Split020();
     DjFilterNeverSilent();
     FxPage020();

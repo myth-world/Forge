@@ -156,6 +156,26 @@ class DisplayJsTests(unittest.TestCase):
             for name, text in zip(controls, result["controls"]): self.assertTrue(text, (page, name))
         fx = dict(got[-1]["keys"]); self.assertIn("SW4", fx["50"]); self.assertIn("SW3", fx["67"])   # cloud: SW4; phaser: SW3
 
+    def test_secrets_show_only_while_they_are_on(self):
+        """Broken radio (fx_lights bit 30) and harmony's secret mode (harmony_lights bits 19-21) reach the guide only
+        while on; off, the guide is what it was (no spoiler). Split playing (bit 18) is covered with the harmony guide."""
+        fx_page, harmony_on = (1 << 31), (1 << 16) | 9
+        cases = [{"page": "fx", "fx": fx_page, "harmony": harmony_on},
+                 {"page": "fx", "fx": fx_page | (1 << 30), "harmony": harmony_on},
+                 {"page": "play", "fx": fx_page | (1 << 30), "harmony": harmony_on},
+                 {"page": "play", "fx": 0, "harmony": harmony_on | (5 << 19)},
+                 {"page": "play", "fx": 0, "harmony": 5 << 19}]          # mode bits with harmony off: nothing
+        got = model("""console.log(JSON.stringify(input.map(c => {
+            const g = d.guide(c.page, {menu: 0, fx_lights: c.fx, harmony_lights: c.harmony});
+            return {radio: g.legend.filter(e => e[0] === 'radio').length, mode: g.legend.filter(e => e[0] === 'harmony').map(e => e[1]),
+                    key62: g.keys[62], tip62: g.tips[62] || ''}; })));""", cases)
+        self.assertEqual([g["radio"] for g in got], [0, 1, 1, 0, 0])
+        self.assertEqual((got[0]["key62"], got[1]["key62"]), ("broken", "radio"))
+        self.assertIn("Texture: broken", got[0]["tip62"]); self.assertIn("Broken radio is on", got[1]["tip62"])
+        self.assertEqual([g["mode"] for g in got[:3]], [[], [], []])
+        self.assertEqual(len(got[3]["mode"]), 1); self.assertIn("Conversations: call", got[3]["mode"][0])
+        self.assertEqual(got[4]["mode"], [])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -545,8 +545,9 @@ private:
             fx_lights_.store(f, std::memory_order_relaxed); fx_knobs_.store(amounts, std::memory_order_relaxed);
         }
         const bool tape_menu = menu_.Active() && menu_.Page() == MenuPage::Samples;
-        harmony_lights_.store(engine.Harmony() ? harmony::Pack(engine.Harmony()->state, engine.Harmony()->Shift()) | (engine.Split() ? 1u << 18 : 0u) : 0u,
-                              std::memory_order_relaxed);   // bit 18 (0.20): split playing, lights only, never in a patch
+        harmony_lights_.store(engine.Harmony() ? harmony::Pack(engine.Harmony()->state, engine.Harmony()->Shift()) | (engine.Split() ? 1u << 18 : 0u)
+                                                   | (static_cast<uint32_t>(engine.Secret()) & 7u) << 19 : 0u,
+                              std::memory_order_relaxed);   // bit 18 (0.20): split playing; bits 19-21: harmony's secret mode (secret::Mode). Lights only, never in a patch
         if(const parts::Parts* pp = engine.Parts()) {
             const parts::Clock& c = pp->GetClock();
             parts_lights_.store(parts::PackArp(pp->settings), std::memory_order_relaxed);

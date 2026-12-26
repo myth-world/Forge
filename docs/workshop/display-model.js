@@ -161,6 +161,13 @@
   const STATIC_BLACK = {49: "V/ii", 51: "V/iii", 54: "V/V", 56: "V/vi", 58: "♭VII", 61: "iv", 63: "♭III", 66: "♭VI", 68: "V/IV", 70: "♭II"};
   const WHITE = [48, 50, 52, 53, 55, 57, 59, 60, 62, 64, 65, 67, 69, 71, 72];
   function harmonyOn(words) { return !!(words.harmony_lights >>> 16 & 1); }
+  // Secrets are shown only while they're on (like split playing), never explained while off.
+  // Broken radio (0.20): fx_lights bit 30, set on every page. Harmony's secret mode (0.19.2): harmony_lights bits 19-21,
+  // in secret::Mode order (needs a firmware that sends them; older ones leave the bits 0, so nothing shows).
+  const SECRET_MODES = ["off", "Chord Bloom up", "Chord Bloom down", "Chord Bloom random", "Conversations: echo", "Conversations: call",
+    "Conversations: sparkle", "Conversations: groove"];
+  function radioOn(words) { return !!(words.fx_lights >>> 30 & 1); }
+  function secretMode(words) { return (words.harmony_lights >>> 19) & 7; }
   // keys: {midi note: short label}; legend: [[what, does], ...]; controls: labels for the panel's other controls.
   function guide(where, words) {
     const keys = {}, legend = [];
@@ -223,6 +230,11 @@
                   ["knobs", "turn: amount · hold + turn: character"], ["C#4", "next page: harmony"]);
     }
     if (words.menu & 1) Object.assign(controls, {play: "overdub feedback −", loop: "overdub feedback +"});
+    if (radioOn(words)) {                                          // broken radio (0.20 secret), shown only while it's on
+      if (where === "fx") keys[62] = "radio";
+      legend.push(["radio", "broken radio is on: tap D4 twice on the FX page to switch it off"]);
+    }
+    if (secretMode(words) && harmonyOn(words)) legend.push(["harmony", `${SECRET_MODES[secretMode(words)]} (SW3 on the harmony page)`]);
     return {keys, legend, controls, tips: keyTips(where, words, keys)};
   }
 
@@ -263,7 +275,7 @@
     const tips = {}, h = words.harmony_lights, tonic = h & 15, real = !!(h >>> 15 & 1);
     for (const n of Object.keys(keys).map(Number)) {
       const name = noteName(n);
-      if (where === "fx") tips[n] = FX_TIPS[n] || NAV_TIPS[n];
+      if (where === "fx") tips[n] = n === 62 && radioOn(words) ? "Broken radio is on: the dropouts fall on the tempo's 1/16 grid, the sound narrows to a radio band and static crackles in the gaps. Tap twice to switch it off." : FX_TIPS[n] || NAV_TIPS[n];
       else if (where === "synth") tips[n] = SYNTH_TIPS[n] || NAV_TIPS[n];
       else if (where === "parts") tips[n] = PARTS_TIPS[n] || NAV_TIPS[n];
       else if (where === "harmony") tips[n] = NAV_TIPS[n] || `Set the key's tonic to ${NOTES[n % 12]} (now ${NOTES[tonic]})`;

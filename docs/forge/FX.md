@@ -72,7 +72,9 @@ buffer: it gates, it doesn't repeat audio (a stutter buffer would need ~48 KB at
 saved in presets, off at power-on; Texture at zero bypasses it as usual. Code: `fx::Broken::SetRadio` /
 `Radio`, `Engine::SetBrokenRadio`, `PanelController::FxKey` (FxLights bit 30). Tests: fx_test BrokenRadio
 (cut-outs only at grid steps, bounded, bypassed at zero; golden unchanged), panel_test (double tap, slow taps
-don't, flicker). Software-tested; not yet heard on CHOMPI.
+don't, flicker). Software-tested; not yet heard on CHOMPI. Choowivision shows it while it's on (fx_lights bit 30, on
+every page): D4 reads "radio", its tooltip says what is running, and the play guide has a line; off, nothing shows
+(`display-model.js` `radioOn`; test_display_js `test_secrets_show_only_while_they_are_on`).
 
 **Split playing** (0.20, the owner's pick, 2026-10-13; lives with harmony, noted here beside the other
 panel secret). Hold **SW4 + SW2 for 1 s** (the knob lights flash teal) to switch it on or off. With harmony

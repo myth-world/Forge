@@ -83,7 +83,9 @@ Updated 2026-10-13: 0.20.0 release candidate 3 prepared (newest section). 2026-1
 - **Published 2026-10-13:** main = 6f2b3b2 (Pages built: forge page, Choowivision, stage door), GitHub release
   choowi-0.20.0-rc3 (card zip, samples, manual, FORGE.bin e272943, NOTICES, SHA256SUMS; not a pre-release).
 - Hardware checks still open: split lights and chord-side secret modes, order gesture, broken radio, undo
-  timing, fold level, held-knob white light, bank b levels, the stage with its word on the phone.
+  timing, fold level, held-knob white light, bank b levels, the stage with its word on the phone, and
+  Choowivision showing broken radio and the harmony secret mode while on (the latter needs a firmware with
+  `harmony_lights` bits 19-21; branch `choowivision-secrets-reflect`).
 
 ## 2026-10-13 (afternoon): 0.20.0 release candidate 3 prepared (branch forge/fx; CHOMPI runs 8a8de38)
 

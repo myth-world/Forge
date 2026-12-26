@@ -70,7 +70,8 @@ what it already draws for the LEDs (no audio-owner round trip, no SD work). Repl
 | knob_targets | each knob's control on its page (`Parameter` id, SW4 lowest byte) |
 | fx_lights, fx_knobs | the FX page's lights (`FxPack`; bit 31 = the FX page is open) and module amounts |
 | synth_lights, synth_knobs | the synth page's lights and knobs |
-| harmony_lights, parts_lights, parts_clock, sequence_lights | as drawn on those pages |
+| harmony_lights | `harmony::Pack` (bits 0–17), as drawn on the harmony page; bit 18 = split playing; bits 19–21 = harmony's secret mode (`secret::Mode`: 0 off, 1–3 Bloom up / down / random, 4–7 Conversations echo / call / sparkle / groove). Lights only, never in a patch. The play guide shows the split and the mode only while they are on; firmware before the one that sends bits 19–21 leaves them 0, so nothing extra shows |
+| parts_lights, parts_clock, sequence_lights | as drawn on those pages |
 | chord | `Engine::ChordView`: root pitch class 0–3, quality 4–6, kind 7–9, degree 10–12, shifted 13, notes 14–16, chord counter 17–23, the 5th note 25–31 |
 | flags | 0 record position, 1 recording, 2 safe mode, 3 sample job busy, 4 install armed, 5 SW5 just turned, 8–15 SW5's cutoff 0–255, 16–25 the loop speed as (speed + 2) × 255 (−2…2) |
 | dream | the Dream lights (bit 26: Dream is playing) |

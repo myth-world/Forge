@@ -4,6 +4,13 @@ Every Choowi release is a tool Choowi forges ([FORGE_FAMILY.md](FORGE_FAMILY.md)
 
 ## 0.20.0 The FX section, overdub undo, the phone display (tool: Choowivision) — release candidate 3, for community testing (published 2026-10-13: choowi-0.20.0-rc3)
 
+- **Choowivision shows the secrets while they are on (after rc3):** broken radio (`fx_lights` bit 30, already in the
+  view) now shows on every page: D4 reads "radio" on the FX page, its tooltip says what is running, the legend has a
+  line. Harmony's secret mode (Bloom / Conversations) was only in the ring-light word, so the view's `harmony_lights`
+  now carries it in bits 19-21 (`secret::Mode`; lights only, never in a patch) and the guide shows it while harmony is
+  on. Off, nothing shows (no spoilers). Firmware before this leaves bits 19-21 at 0, so the page shows nothing extra.
+  Split playing was already shown (bit 18). Tests: panel_test `SecretModeInView`, test_display_js
+  `test_secrets_show_only_while_they_are_on`. Software-tested; not yet seen on CHOMPI.
 - **The FX section:** four modules (Space, Colour, Texture, Motion), three effects each, in a route; the
   FX menu page; patch v8. See [FX.md](FX.md).
 - **Overdub undo:** tap PLAY + LOOP together to take the last overdub back (one level, loops up to ~41 s).

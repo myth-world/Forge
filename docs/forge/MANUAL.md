@@ -3,7 +3,7 @@
 *Choowi is the first firmware of the Forge, a little workshop of custom CHOMPI firmware.
 The family and its rules: [FORGE_FAMILY.md](FORGE_FAMILY.md).*
 
-Firmware **0.20.0**. Words you don't know: the [glossary](GLOSSARY.md). Forge is independent community firmware, not affiliated with or endorsed by CHOMPI Club. CHOMPI is a trademark of CHOMPI Club. Forge turns CHOMPI into a playable synthesizer,
+Firmware **1.0.0**. Words you don't know: the [glossary](GLOSSARY.md). Forge is independent community firmware, not affiliated with or endorsed by CHOMPI Club. CHOMPI is a trademark of CHOMPI Club. Forge turns CHOMPI into a playable synthesizer,
 TAPE-compatible sampler and looper whose sounds you can design on a computer —
 by hand or by describing them to an AI — and send over USB.
 
@@ -31,7 +31,7 @@ Keep a backup of your SD card.
 ## 2. Installing and updating
 
 ### Install and update from the SD card (the easy way)
-Download **`choowi-0.20.0-rc3-card.zip`** from the [0.20.0 release candidate](https://github.com/myth-world/Forge/releases/tag/choowi-0.20.0-rc3). Read **README-FIRST** before copying the kit to the card’s top folder. It contains `FORGE.bin`, Choowi’s bank purple samples and the illustrated tutorial as `MANUAL.html`. Keep your card backup; a kit sample filename can replace an existing sample. A standalone `FORGE.bin` is also available for firmware-only updates.
+Download **`choowi-1.0.0-card.zip`** from the [1.0.0 release](https://github.com/myth-world/Forge/releases/tag/choowi-1.0.0). Read **README-FIRST** before copying the kit to the card’s top folder. It contains `FORGE.bin`, Choowi’s bank purple samples and the illustrated tutorial as `MANUAL.html`. Keep your card backup; a kit sample filename can replace an existing sample. A standalone `FORGE.bin` is also available for firmware-only updates.
 Nothing to install on the computer.
 
 1. Back up the card (copy everything to the computer).

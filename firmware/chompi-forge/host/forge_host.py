@@ -11,8 +11,20 @@ import urllib.parse
 import urllib.request
 
 PREFIX = [0x7D, 0x46, 0x47, 1]
-# The firmware these tools match; its minor is core/protocol.h kFirmwareMinor (tests/test_consistency.py).
-FIRMWARE_VERSION = "0.20.0"
+# The firmware these tools match; its version byte is core/protocol.h kFirmwareMinor (tests/test_consistency.py).
+FIRMWARE_VERSION = "1.0.0"
+
+
+def firmware_name(version_byte, patch=None):
+    """The wire byte is 100 * major + minor (1.0 = 100, 0.20 = 20); the name an older tool built from it was '0.<byte>'."""
+    name = f"{version_byte // 100}.{version_byte % 100}"
+    return name if patch is None else f"{name}.{patch}"
+
+
+def firmware_level(name):
+    """A version name ('0.20', '1.0.0') as one number that only grows (100 * major + minor), for feature gates."""
+    major, minor = name.split(".")[:2]
+    return 100 * int(major) + int(minor)
 FIRMWARE_LINE = "Choowi"   # the Forge family's firmware line (docs/forge/FORGE_FAMILY.md)
 ERRORS = {1: "invalid length", 2: "unsupported version", 3: "checksum mismatch",
           4: "invalid patch or preset address", 5: "unknown operation", 6: "device queue busy",
@@ -690,10 +702,10 @@ BUILD_DEVELOPMENT, BUILD_DIRTY, BUILD_SAFE_MODE = 1, 2, 4
 def decode_identity(minor, identity):
     """The firmware version and build (core/protocol.h EncodeIdentity); older firmware has no identity."""
     if identity is None:
-        return {"firmware": f"0.{minor}", "build": None, "development": None, "dirty": None, "safe_mode": None}
+        return {"firmware": firmware_name(minor), "build": None, "development": None, "dirty": None, "safe_mode": None}
     patch, flags = identity[0], identity[1]
     commit = sum(b << (7 * i) for i, b in enumerate(identity[2:6]))
-    return {"firmware": f"0.{minor}.{patch}", "build": f"{commit:07x}" if commit else None,
+    return {"firmware": firmware_name(minor, patch), "build": f"{commit:07x}" if commit else None,
             "development": bool(flags & BUILD_DEVELOPMENT), "dirty": bool(flags & BUILD_DIRTY),
             "safe_mode": bool(flags & BUILD_SAFE_MODE)}
 

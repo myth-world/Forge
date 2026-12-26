@@ -2,15 +2,24 @@
 
 Every Choowi release is a tool Choowi forges ([FORGE_FAMILY.md](FORGE_FAMILY.md)); the heading names it.
 
-## 0.20.0 The FX section, overdub undo, the phone display (tool: Choowivision) — release candidate 3, for community testing (published 2026-10-13: choowi-0.20.0-rc3)
+## 1.0.0 Choowi 1.0, the 0.20 line released (tool: Choowivision, now with the secrets on its screen) — unreleased (choowi-1.0.0)
 
-- **Choowivision shows the secrets while they are on (after rc3):** broken radio (`fx_lights` bit 30, already in the
+- **Choowi 1.0:** everything in 0.20.0 release candidate 3 (below) plus this section. 1.0 is a real firmware version, not
+  only a name: the status reply's version byte is now 100 × major + minor (`kFirmwareMajor` / `kFirmwareMinorOfMajor`,
+  `kFirmwareMinor` = 100 for 1.0; 7 bits, so up to 1.27). The reply keeps its length, so every tool keeps working: an older
+  tool reads 100 as "0.100", past every `minor >= N` gate. The host (`forge_host.firmware_name`, `firmware_level`), the
+  Inspector's gates and the web decoder (`forge-wire.js`) read it as 1.0; the consistency test ties them to the header.
+  Same wire protocol and patch version 8 as 0.20.
+- **Choowivision shows the secrets while they are on:** broken radio (`fx_lights` bit 30, already in the
   view) now shows on every page: D4 reads "radio" on the FX page, its tooltip says what is running, the legend has a
   line. Harmony's secret mode (Bloom / Conversations) was only in the ring-light word, so the view's `harmony_lights`
   now carries it in bits 19-21 (`secret::Mode`; lights only, never in a patch) and the guide shows it while harmony is
   on. Off, nothing shows (no spoilers). Firmware before this leaves bits 19-21 at 0, so the page shows nothing extra.
   Split playing was already shown (bit 18). Tests: panel_test `SecretModeInView`, test_display_js
   `test_secrets_show_only_while_they_are_on`. Software-tested; not yet seen on CHOMPI.
+
+## 0.20.0 The FX section, overdub undo, the phone display (tool: Choowivision) — release candidate 3, for community testing (published 2026-10-13: choowi-0.20.0-rc3)
+
 - **The FX section:** four modules (Space, Colour, Texture, Motion), three effects each, in a route; the
   FX menu page; patch v8. See [FX.md](FX.md).
 - **Overdub undo:** tap PLAY + LOOP together to take the last overdub back (one level, loops up to ~41 s).

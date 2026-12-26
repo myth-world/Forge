@@ -211,7 +211,8 @@
     if (sent[4] === 1 && data.slice(8, sent.length).join() !== sent.slice(7, -1).join())
       throw new Error("CHOMPI acknowledged a different sound; send it again");
     const o = OFFSETS[version], identity = data.length !== STATUS_LENGTHS[version];
-    const status = {patchVersion: version, firmware: `0.${data[o + 10]}${identity ? "." + data[o + 11] : ""}`, build: null, safeMode: false, power: null};
+    // The version byte is 100 * major + minor (core/protocol.h): 100 is 1.0, 20 is 0.20 (forge_host.firmware_name).
+    const status = {patchVersion: version, firmware: `${Math.floor(data[o + 10] / 100)}.${data[o + 10] % 100}${identity ? "." + data[o + 11] : ""}`, build: null, safeMode: false, power: null};
     if (identity) {
       const commit = [0, 1, 2, 3].reduce((a, i) => a + data[o + 13 + i] * 2 ** (7 * i), 0);
       status.build = commit ? commit.toString(16).padStart(7, "0") : null; status.safeMode = !!(data[o + 12] & 4);

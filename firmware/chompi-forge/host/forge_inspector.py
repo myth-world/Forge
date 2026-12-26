@@ -71,7 +71,7 @@ def decode(data, sequence, expected_page=None):
     if page == 2:
         minor,protocol,simulation=byte(),byte(),byte()
         if protocol!=1 or simulation>1: raise ValueError("Invalid Inspector system flags")
-        result.update(firmware=f"0.{minor}", protocol=protocol, simulated=bool(simulation))
+        result.update(firmware=host.firmware_name(minor), protocol=protocol, simulated=bool(simulation))
         result.update(uptime_ms=u32(), audio_time_ms=u32(), audio_blocks=u32())
         result.update(cpu_average_percent=u14()/10, cpu_peak_percent=u14()/10)
         result["midi"]={name:{key:u32() for key in ("rx_frames","tx_accepted","tx_errors","ingress_drops")}
@@ -261,7 +261,7 @@ def chord_label(root,degree,kind,quality,shifted,notes,state):
 def collect(fetch, cursor=0):
     """Latch page 2 then read the same main-loop snapshot across all state groups."""
     pages={p:fetch(p,0) for p in (2,3,4,5,7)}
-    minor=int(pages[2]["firmware"].split(".")[1])
+    minor=host.firmware_level(pages[2]["firmware"])   # 100 * major + minor: 1.0 (100) passes every gate below
     if minor>=13: pages[8]=fetch(8,0)   # harmony page from 0.13
     if minor>=14: pages[9]=fetch(9,0)   # parts page from 0.14
     if minor>=15: pages[10]=fetch(10,0) # event recorder page from 0.15

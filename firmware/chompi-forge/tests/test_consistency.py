@@ -28,8 +28,15 @@ class ConsistencyTests(unittest.TestCase):
         # 0.15.1: one version everywhere a person reads it (the docs had 0.5, 0.7 and 0.10).
         import forge_host
         version = forge_host.FIRMWARE_VERSION
-        minor = int(re.search(r"kFirmwareMinor = (\d+);", (ROOT / "core/protocol.h").read_text()).group(1))
-        self.assertEqual(int(version.split(".")[1]), minor)
+        header = (ROOT / "core/protocol.h").read_text()
+        major = int(re.search(r"kFirmwareMajor = (\d+)", header).group(1))
+        minor = int(re.search(r"kFirmwareMinorOfMajor = (\d+);", header).group(1))
+        self.assertEqual((int(version.split(".")[0]), int(version.split(".")[1])), (major, minor))
+        self.assertIn("kFirmwareMinor = 100 * kFirmwareMajor + kFirmwareMinorOfMajor;", header)   # the wire byte
+        self.assertLess(100 * major + minor, 128)                                                  # 7 bits: up to 1.27
+        # the three decoders agree on the byte (host/forge_host.firmware_name, host firmware_level, forge-wire.js)
+        self.assertEqual([forge_host.firmware_name(b) for b in (20, 99, 100, 101, 127)], ["0.20", "0.99", "1.0", "1.1", "1.27"])
+        self.assertEqual([forge_host.firmware_level(n) for n in ("0.13", "0.20.0", "1.0", "1.0.0", "1.1")], [13, 20, 100, 100, 101])
         patch = int(re.search(r"kFirmwarePatch = (\d+);", (ROOT / "core/protocol.h").read_text()).group(1))
         self.assertEqual(int(version.split(".")[2]), patch)   # 0.15.2: the patch is on the wire too
         docs = ROOT.parents[1] / "docs/forge"

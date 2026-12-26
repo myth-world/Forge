@@ -2,7 +2,7 @@
 
 Every Choowi release is a tool Choowi forges ([FORGE_FAMILY.md](FORGE_FAMILY.md)); the heading names it.
 
-## 1.0.0 Choowi 1.0, the 0.20 line released (tool: Choowivision, now with the secrets on its screen) — unreleased (choowi-1.0.0)
+## 1.0.0 Choowi 1.0, the 0.20 line released (tool: Choowivision, now with the secrets on its screen) — 2026-12-26 (choowi-1.0.0)
 
 - **Choowi 1.0:** everything in 0.20.0 release candidate 3 (below) plus this section. 1.0 is a real firmware version, not
   only a name: the status reply's version byte is now 100 × major + minor (`kFirmwareMajor` / `kFirmwareMinorOfMajor`,
